@@ -276,30 +276,14 @@ def _best_lineup(cells):
 
 
 def _best_possible(rounds):
-    """Best legal run, trying every way to spend the era and region skip."""
-    base = [(r["era"], r["location"]) for r in rounds]
-    spends = range(-1, len(rounds))  # -1 = unspent
-
-    best_prod, best_assign, best_cells = -1.0, [], base
-    for era_at in spends:
-        for loc_at in spends:
-            cells = list(base)
-            if era_at >= 0:
-                cells[era_at] = (rounds[era_at]["altEra"], cells[era_at][1])
-            if loc_at >= 0:
-                cells[loc_at] = (cells[loc_at][0], rounds[loc_at]["altLocation"])
-            prod, assign = _best_lineup(cells)
-            if prod > best_prod:
-                best_prod, best_assign, best_cells = prod, assign, cells
-
-    legs = []
-    for (ind, s), (era, loc), r in zip(best_assign, best_cells, rounds):
-        legs.append({
-            "ticker": s["ticker"], "name": s["name"], "industry": ind,
-            "eraLabel": era_label(era), "location": loc, "multiple": round(s["multiple"], 2),
-            "skips": [k for k, used in (("era", era != r["era"]), ("region", loc != r["location"])) if used],
-        })
-    return {"annualPct": _annual_pct(best_prod), "legs": legs}
+    """Best legal run on each round's dealt cell, with no skips."""
+    cells = [(r["era"], r["location"]) for r in rounds]
+    prod, assign = _best_lineup(cells)
+    legs = [{
+        "ticker": s["ticker"], "name": s["name"], "industry": ind,
+        "eraLabel": era_label(era), "location": loc, "multiple": round(s["multiple"], 2),
+    } for (ind, s), (era, loc) in zip(assign, cells)]
+    return {"annualPct": _annual_pct(prod), "legs": legs}
 
 
 def score(picks, seed=None):

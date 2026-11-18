@@ -32,7 +32,7 @@ interface Reveal {
 interface Revealed extends Reveal { name: string; industry: string; location: string; }
 interface BestLeg {
   ticker: string; name: string; industry: string; eraLabel: string; location: string;
-  multiple: number; skips: string[];
+  multiple: number;
 }
 interface Result {
   day: string; dayNumber: number; mode: string; seed: string; legs: Leg[]; invested: number; finalValue: number;
@@ -699,8 +699,7 @@ function renderBest(res: Result) {
     const row = document.createElement("div");
     row.className = "ideal-leg";
     row.innerHTML = `
-      <span class="ideal-tag">${l.industry} · ${l.eraLabel} · ${l.location}${
-        l.skips.map((k) => ` <span class="skip-chip">↻ ${k} skip</span>`).join("")}</span>
+      <span class="ideal-tag">${l.industry} · ${l.eraLabel} · ${l.location}</span>
       <span class="ideal-name">${l.name}<small>${l.ticker}</small></span>
       <span class="ideal-mult">${l.multiple}×</span>`;
     ideal.appendChild(row);
@@ -708,14 +707,12 @@ function renderBest(res: Result) {
 }
 
 function shareText(res: Result): string {
-  const rows = res.legs.map((l) => ({
-    emoji: l.multiple >= 2 ? "🟩" : l.multiple >= 1 ? "🟨" : "🟥",
-    cell: `${l.eraLabel} ${l.location}`,
-    pct: `${l.gainPct >= 0 ? "+" : ""}${Math.round(l.gainPct).toLocaleString("en-US")}%`,
-  }));
-  const cW = Math.max(...rows.map((r) => r.cell.length));
-  const pW = Math.max(...rows.map((r) => r.pct.length));
-  const grid = rows.map((r) => `${r.emoji}  ${r.cell.padEnd(cW)}  ${r.pct.padStart(pW)}`).join("\n");
+  const grid = res.legs.map((l) => {
+    const emoji = l.multiple >= 2 ? "🟩" : l.multiple >= 1 ? "🟨" : "🟥";
+    const era = l.eraLabel.replace(/-\d\d(\d\d)$/, "-$1");  // 1990-1995 → 1990-95
+    const pct = `${l.gainPct >= 0 ? "+" : ""}${Math.round(l.gainPct).toLocaleString("en-US")}%`;
+    return `${emoji} ${era} ${l.location} ${pct}`;
+  }).join("\n");
   const link = res.mode === "daily" ? `https://play100x.com/d/${res.dayNumber}` : "https://play100x.com";
   const headline = `${res.multiple >= 100 ? "I retired with" : "I made"} ${res.multiple}x, can you beat me? ${link}`;
   return `Play 100x: ${dayTag(res.mode, res.dayNumber)}\n${headline}\n\n${grid}`;

@@ -50,13 +50,10 @@ class LineupEngineTests(unittest.TestCase):
         self.assertEqual(len(res["legs"]), game.NUM_ROUNDS)
         self.assertGreaterEqual(res["multiple"], 0)
 
-    def test_best_run_tags_its_skips(self):
+    def test_best_run_uses_dealt_cells(self):
         legs = game.score(self.picks, seed="test-seed")["best"]["legs"]
         for leg, r in zip(legs, self.rounds):
-            self.assertEqual("era" in leg["skips"], leg["eraLabel"] != r["eraLabel"])
-            self.assertEqual("region" in leg["skips"], leg["location"] != r["location"])
-        for kind in ("era", "region"):
-            self.assertLessEqual(sum(kind in l["skips"] for l in legs), 1)
+            self.assertEqual((leg["eraLabel"], leg["location"]), (r["eraLabel"], r["location"]))
 
     def test_captured_is_annual_ratio(self):
         res = game.score(self.picks, seed="test-seed")
