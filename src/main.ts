@@ -36,7 +36,7 @@ interface BestLeg {
 }
 interface Result {
   day: string; dayNumber: number; mode: string; seed: string; legs: Leg[]; invested: number; finalValue: number;
-  multiple: number; gainPct: number; annualPct: number; gameScore?: number; investor: { name: string; photo: string; credit: string; wiki: string }; verdict: string; gradeColor: string; revealed?: boolean;
+  multiple: number; gainPct: number; annualPct: number; gameScore?: number; investor: { name: string; photo: string; credit: string; wiki: string }; grade?: string; verdict: string; revealed?: boolean;
   bestPick: { ticker: string; name: string; multiple: number };
   weakness: { ticker: string; name: string; multiple: number };
   best: { annualPct: number; legs: BestLeg[] };
@@ -621,7 +621,7 @@ function renderInvestor(res: Result) {
   badge.src = shown ? res.investor.photo : "/static/investors/hidden.svg";
   // Name first, so a photographer's name (Bogle's is Bill Cramer) isn't read as the subject.
   badge.alt = badge.title = shown ? `${res.investor.name}. ${res.investor.credit}` : "Click to reveal";
-  badge.className = "grade-badge " + (shown ? res.gradeColor : "unrevealed");
+  badge.classList.toggle("unrevealed", !shown);
   label.textContent = shown ? "You invested like " : "Which legendary investor did you emulate?";
   if (shown) {
     const link = Object.assign(document.createElement("a"), {
@@ -652,13 +652,14 @@ function showResult(res: Result) {
   renderInvestor(res);
   $("result-multiple").textContent = res.multiple + "×";
   $("result-verdict").textContent = res.verdict;
-  $("res-invested").textContent = usd(res.invested);
-  $("res-final").textContent = usd(res.finalValue);
+  $("result-growth").textContent = `${usd(res.invested)} → ${usd(res.finalValue)}`;
   $("res-annual").textContent = annual(res.annualPct);
   // Results saved before round scores existed have no score.
   const scored = res.gameScore != null;
   $("res-score-row").classList.toggle("hidden", !scored);
   if (scored) $("res-score").textContent = `${res.gameScore} / ${state.config.numRounds * 100}`;
+  $("res-grade-row").classList.toggle("hidden", !res.grade);
+  $("res-grade").textContent = res.grade || "";
 
   const legs = $("result-legs");
   legs.innerHTML = "";

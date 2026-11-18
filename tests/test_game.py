@@ -133,15 +133,27 @@ class ScoringTests(unittest.TestCase):
         scores = [game.round_score(m / 100) for m in range(0, 400)]
         self.assertEqual(scores, sorted(scores))
 
-    def test_bands_split_the_game_score_evenly(self):
+    def test_grade_cutoffs(self):
         rng = lambda: random.Random(0)  # noqa: E731
-        n = len(game._TIERS)
-        for i, (verdict, _, _) in enumerate(game._TIERS):
-            floor = game._tier_floor(i)
-            self.assertAlmostEqual(floor, game.MAX_GAME_SCORE * (n - 1 - i) / n)
-            self.assertEqual(game._grade(math.ceil(floor), rng())[1], verdict)
-            if i:  # just under a floor falls to the rung below
-                self.assertEqual(game._grade(math.ceil(game._tier_floor(i - 1)) - 1, rng())[1], verdict)
+        for score, grade in [(500, "S"), (490, "S"), (489, "A"), (420, "A"), (419, "B"), (350, "B"),
+                             (349, "C"), (250, "C"), (249, "D"), (150, "D"), (149, "F"), (0, "F")]:
+            self.assertEqual(game._grade(score, rng())[1], grade, score)
+
+    def test_investors_split_the_game_score_evenly(self):
+        n = len(game._INVESTORS)
+        width = game.MAX_GAME_SCORE / n
+        self.assertEqual(game._investor_slot(game.MAX_GAME_SCORE), 0)
+        self.assertEqual(game._investor_slot(0), n - 1)
+        for i in range(n):
+            floor = game.MAX_GAME_SCORE - (i + 1) * width
+            self.assertEqual(game._investor_slot(math.ceil(floor + 1e-9) if i < n - 1 else 0), i)
+
+    def test_investor_verdict_overrides_grade(self):
+        pelosi = next(i for i, v in enumerate(game._INVESTORS) if isinstance(v, dict) and v["name"] == "Nancy Pelosi")
+        n = len(game._INVESTORS)
+        score = math.ceil(game.MAX_GAME_SCORE * (n - 1 - pelosi) / n + 1e-9)
+        inv, _, verdict = game._grade(score, random.Random(0))
+        self.assertEqual((inv["name"], verdict), ("Nancy Pelosi", "Well-timed trades."))
 
     def test_score_reports_round_and_game_scores(self):
         data = game.daily_rounds("test-seed")

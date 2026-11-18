@@ -723,39 +723,6 @@ body:has(#intro:not(.hidden)) main {
   border: 2px solid var(--border);
   flex-shrink: 0;
 }
-.grade-badge.gold {
-  color: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 28px rgba(255, 207, 77, 0.5);
-}
-.grade-badge.green {
-  color: var(--green);
-  border-color: var(--green);
-  box-shadow: 0 0 24px rgba(24, 224, 106, 0.45);
-}
-.grade-badge.blue {
-  color: var(--blue);
-  border-color: var(--blue);
-}
-.grade-badge.yellow {
-  color: var(--yellow);
-  border-color: var(--yellow);
-}
-.grade-badge.orange {
-  color: var(--orange);
-  border-color: var(--orange);
-}
-.grade-badge.red {
-  color: var(--red);
-  border-color: var(--red);
-}
-/* F grade */
-.grade-badge.gray {
-  color: #7a7363;
-  border-color: #3a352a;
-  background: #14130f;
-  opacity: 0.85;
-}
 .result-headline {
   flex: 1;
   min-width: 160px;
@@ -813,6 +780,12 @@ body:has(#intro:not(.hidden)) main {
   font-size: 40px;
   font-weight: 700;
   line-height: 1;
+}
+.result-growth {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
 }
 .result-verdict {
   color: var(--muted);
